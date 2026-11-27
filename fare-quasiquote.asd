@@ -2,6 +2,7 @@
 #-asdf3 (error "fare-quasiquote requires ASDF 3")
 
 (defsystem "fare-quasiquote"
+  :version "1.1"
   :description "Portable, matchable implementation of quasiquote"
   :long-description "fare-quasiquote implements
   a portable quasiquote that you can control."

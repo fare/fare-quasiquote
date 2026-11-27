@@ -177,7 +177,8 @@
      (m (quasiquote (1 2 3))))
     (t (1 2 3)))
    ("`(a ,@c . 4)"
-    ((r (cons (quote a) (append c (quote 4))))
+    ((rq (cons (quote a) (append c (quote 4))))
+     (rl (cons (quote a) (append c 4)))
      (m (quasiquote (a (unquote-splicing c) . 4))))
     (t (a 22 33 . 4)))
    ("`(a ,b ,@c . ,d)"
@@ -249,7 +250,9 @@
   ;; From James M. Lawrence <llmjjmll@gmail.com>
   (loop for x in '("(x)" "`(,x)" "``(,,x)" "```(,,,x)") do
     (is (equal (prq x) x)))
-  (is (equal (prq "`#.#(1 2 3)") "`#(1 2 3)")) ;; #. must reset the quasiquote level.
+  (is (equal (prq "`#.#(1 2 3)")
+             #+quasiquote-passes-literals "#(1 2 3)"
+             #-quasiquote-passes-literals "`#(1 2 3)")) ;; #. must reset the quasiquote level.
   (signals error (rq "`(foo bar #.(max 5 ,*print-base*))"))
   t)
 
@@ -392,13 +395,14 @@
 ;;; since the magical symbols are accessible though (car '`(,foo)) and
 ;;; friends.  HATE HATE HATE.  -- CSR, 2004-06-10
 (deftest pprint-more-backquote-brokenness ()
+  #+quasiquote-passes-literals (is (equal "#()" (prq "`#()")))
   (flet ((e (input)
            (is (equalp input (prq input)))))
     (map () #'e
          '("``(foo ,@',@bar)"
            "``(,,foo ,',foo foo)"
            "``(((,,foo) ,',foo) foo)"
-           "`#()"
+           #-quasiquote-passes-literals "`#()"
            "`#(,bar)"
            "`#(,(bar))"
            ;; "`#(,@bar)" ; invalid

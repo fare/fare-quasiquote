@@ -31,12 +31,12 @@
   (if (null n) (make-vector contents)
     (let ((a (make-array n :element-type t)))
       (when (and (null contents) (> n 0))
-	(error "non-zero length vector with empty contents"))
+        (error "non-zero length vector with empty contents"))
       (loop for i below n with x
-	do (unless (null contents) (setq x (pop contents)))
-	do (setf (aref a i) x))
+        do (unless (null contents) (setq x (pop contents)))
+        do (setf (aref a i) x))
       (when contents
-	(error "provided contents larger than declared vector length"))
+        (error "provided contents larger than declared vector length"))
       a)))
 
 ;;; These functions build the forms that build the data structures.
@@ -240,12 +240,12 @@ of the result of the top operation applied to the expression"
                                      (properly-ended-list-p (single-arg (car last)))))
             (quasiquote-expand-1 'list (append (butlast x)
                                                (mapcar 'kwote (and last (single-arg (car last)))))))))
-       ((length=n-p x 2)
-        (apply 'k-cons x))
        ((unquote-xsplicing-p (car (last x)))
         (k-append
          (quasiquote-expand-1 'list (butlast x))
          (car (last x))))
+       ((length=n-p x 2)
+        (apply 'k-cons x))
        (t
         (apply 'k-list* x))))
     (t

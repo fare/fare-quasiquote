@@ -100,7 +100,7 @@
 (defparameter d (list 44 55))
 (defmacro q-if-match (pat val then &optional else) ;; avoid pprint rules for if* on SBCL
   `(if-match ,pat ,val ,then ,else))
-(defparameter *k '((cl:list :x x) (cl:list :y y)))
+(defparameter *k '((cl:list :x a) (cl:list :y b)))
 
 (deftest test-quasiquote ()
   (qx
@@ -234,7 +234,7 @@
     (is (equal c '(2 3 44 55))))
   (signals error (rq "`(foo bar #.(max 5 ,*print-base*))"))
   ;; From the exscribe tests
-  (is (equal (pq (eval (rq "``(f ,@,@*k)"))) "`(f ,@(common-lisp:list :x x) ,@(common-lisp:list :y y))"))
+  (is (equal (pq (eval (rq "``(f ,@,@*k)"))) "`(f ,@(common-lisp:list :x a) ,@(common-lisp:list :y b))"))
   ;; From James M. Lawrence <llmjjmll@gmail.com>
   (loop for x in '("(x)" "`(,x)" "``(,,x)" "```(,,,x)") do
     (is (equal (prq x) x)))

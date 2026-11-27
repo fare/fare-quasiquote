@@ -7,7 +7,7 @@ Copyright ⓒ 2002-2020 Fahree Reedaw <fare@tunes.org>
 Purpose
 -------
 
-The main purpose of this n+2nd reimplementation of quasiquote, is enable
+The main purpose of this n+2nd reimplementation of quasiquote is to enable
 matching of quasiquoted patterns, using [trivia](https://github.com/guicho271828/trivia).
 
 Now, developing this implementation was also a challenge in understanding the
@@ -20,7 +20,7 @@ How to use it
 -------------
 
 The recommended way to use `fare-quasiquote` is to have your `defsystem`
-depend on `fare-quasiquote-extras`, and at the start your file, use:
+depend on `fare-quasiquote-extras`, and at the start of your file, use:
 
 ```
 (named-readtables:in-readtable :fare-quasiquote)
@@ -30,10 +30,15 @@ Then you can match expressions using `trivia:match`, such as:
 
 ```
 (trivia:match '(1 (2 3) 4 5)
-  (`(a (b ,c) ,@d) (list a b c d)))
+  (`(,a (,b ,c) . ,d) (list a b c d)))
 
 ; => (1 2 3 (4 5))
 ```
+
+In a pattern, an ordinary symbol matches itself. A comma introduces a variable,
+and the dotted tail `. ,d` binds the remaining list.
+
+Run the test suite with `(asdf:test-system "fare-quasiquote")`.
 
 You can also at the SLIME REPL use:
 
@@ -87,7 +92,7 @@ use of `,@` or `,.` is restricted to the end of a list when used as a pattern.
 support for `fare-matcher` is available in `fare-quasiquote-matcher`, now
 distributed with `fare-matcher` itself.
 But `fare-matcher` was deprecated in favor of `optima`,
-that that was deprecated in favor of `trivia`.
+which was later deprecated in favor of `trivia`.
 Use `trivia.quasiquote` to match patterns written using `fare-quasiquote`.
 
 
@@ -125,9 +130,9 @@ In both cases, `fare-quasiquote` handles unquoting in `#()` and `#n()` syntax by
 re-defining the syntax for hash-left-paren as well as for backquote.
 
 If you enable feature `#+quasiquote-at-macro-expansion-time`, `fare-quasiquote`
-will expands its patterns at macro-expansion time, using the same convention as
+will expand its patterns at macro-expansion time, using the same convention as
 Scheme, with symbols quasiquote, unquote, unquote-splicing and unquote-nsplicing
-defined in package `fare-quasiquote` (but not exported from it).
+defined in package `fare-quasiquote`. Only `unquote-nsplicing` is internal.
 
 
 Known Issues
@@ -140,7 +145,7 @@ Known Issues
   quasiquote infrastructure. If you use these kinds of tricks, you're on your
   own. In `fare-quasiquote`, the syntax markers are the `quasiquote`, `unquote`,
   `unquote-splicing` and `unquote-nsplicing` symbols present in the
-  `fare-quasiquote` package and not exported. Any objects that would be used as
+  `fare-quasiquote` package. Any objects that would be used as
   markers instead of these interned symbols would lead to the same "bug" if
   somehow used inside quasiquoted expressions; at least, non-interned symbols or
   gensyms would allow to avoid this bug in expressions being `read`. The

@@ -13,6 +13,9 @@
 
 (defsuite* (fare-quasiquote-test :in root-suite :documentation "All fare-quasiquote tests"))
 
+(defun run-tests ()
+  (funcall-test-with-feedback-message #'fare-quasiquote-test))
+
 ;; This version of princ allows one to see
 ;; inside of your implementation's version of quasiquoted expressions...
 
@@ -92,6 +95,14 @@
   `(progn
      ,@(loop :for (x y v z) :in tests
              :collect `(q ,x ,y ,v ,z))))
+
+(deftest test-readme-pattern ()
+  (let ((*package* (find-package :fare-quasiquote/test))
+        (*readtable* (named-readtables:find-readtable :fare-quasiquote)))
+    (is (equal '(1 2 3 (4 5))
+               (eval (read-from-string
+                      "(trivia:match '(1 (2 3) 4 5)
+                         (`(,a (,b ,c) . ,d) (cl:list a b c d)))"))))))
 
 ;;; Test values
 (defparameter a '(vector 0))

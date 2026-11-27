@@ -28,10 +28,10 @@
 ;; These supporting functions don't have a standard name
 (defsubst make-vector (l) (coerce l 'simple-vector))
 (defun n-vector (n contents)
+  (when (and n (plusp n) (null contents))
+    (error "non-zero length vector with empty contents"))
   (if (null n) (make-vector contents)
     (let ((a (make-array n :element-type t)))
-      (when (and (null contents) (> n 0))
-        (error "non-zero length vector with empty contents"))
       (loop for i below n with x
         do (unless (null contents) (setq x (pop contents)))
         do (setf (aref a i) x))
@@ -79,7 +79,7 @@
 (defun k-n-vector (n l)
   (cond
     ((null l)
-     (k-literal (vector)))
+     (k-literal (n-vector n nil)))
     ((quotep l)
      (k-literal (n-vector n (single-arg l))))
     (n
@@ -91,7 +91,8 @@
 
 (defun valid-k-n-vector-p (x)
   (or (and (length=n-p x 3) (eq (first x) 'n-vector)
-           (typep (second x) `(or null (integer 0 ,array-rank-limit)))
+           (typep (second x)
+                  '(or null (integer 0 (#.(min array-dimension-limit array-total-size-limit)))))
            #+quasiquote-strict-append
            (quasiquote-form-p (third x)))
       (and (length=n-p x 2) (eq (first x) 'make-vector)
@@ -234,7 +235,7 @@ of the result of the top operation applied to the expression"
     ((member top '(cons list*))
      (cond
        #-quasiquote-strict-append
-       ((length=n-p x 1) x)
+       ((length=n-p x 1) (first x))
        ((let ((last (last x)))
           (when (or (null last) (and (consp last) (quotep (car last))
                                      (properly-ended-list-p (single-arg (car last)))))
@@ -312,17 +313,20 @@ of the result of the top operation applied to the expression"
     ((nil) #'read-backquote)))
 (defun read-comma (stream char)
   (declare (ignore char))
-  (case (peek-char nil stream t nil t)
-    ((#\@)
-     (read-char stream t nil t)
-     (read-unquote-splicing stream))
-    ((#\.)
-     (read-char stream t nil t)
-     (read-unquote-nsplicing stream))
-    (otherwise (read-unquote stream))))
+  (let ((next (peek-char nil stream t nil t)))
+    (when (member next '(#\@ #\.))
+      (read-char stream t nil t))
+    (cond
+      (*read-suppress* (read stream t nil t) nil)
+      ((char= next #\@) (read-unquote-splicing stream))
+      ((char= next #\.) (read-unquote-nsplicing stream))
+      (t (read-unquote stream)))))
+
 (defun read-hash-paren (stream subchar arg)
   (declare (ignore subchar))
-  (read-vector stream arg))
+  (if *read-suppress*
+      (progn (read-delimited-list #\) stream t) nil)
+      (read-vector stream arg)))
 
 (defvar *hash-dot-reader* (get-dispatch-macro-character #\# #\.))
 

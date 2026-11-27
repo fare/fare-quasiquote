@@ -6,7 +6,8 @@
   :license "MIT"
   :author "Francois-Rene Rideau"
   :depends-on ("fare-quasiquote-extras" "hu.dwim.stefil")
-  :components ((:file "quasiquote-test"))
+  :components ((:file "quasiquote-test")
+               (:file "test-core" :depends-on ("quasiquote-test"))
+               (:file "test-printer" :depends-on ("quasiquote-test")))
   :perform (test-op (o c)
-             (format! t "~&Testing fare-quasiquote")
-             (symbol-call :fare-quasiquote/test :fare-quasiquote-test)))
+             (symbol-call :fare-quasiquote/test '#:run-tests)))

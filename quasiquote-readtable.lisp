@@ -9,7 +9,7 @@
 
 (eval-now
   (named-readtables:defreadtable :fare-quasiquote-mixin
-    (:macro-char #\` #'read-read-time-backquote)
+    (:macro-char #\` #'read-backquote)
     (:macro-char #\, #'read-comma)
     (:macro-char #\# :dispatch)
     (:dispatch-macro-char #\# #\( #'read-hash-paren)

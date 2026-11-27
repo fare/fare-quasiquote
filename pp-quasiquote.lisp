@@ -27,7 +27,8 @@
 (defstruct (x-n-vector (:constructor make-x-n-vector)) n contents) ;; represent the escape
 (defmethod print-object ((x x-n-vector) stream)
   (write-char #\# stream)
-  (when (x-n-vector-n x) (write (x-n-vector-n x) :stream stream))
+  (when (x-n-vector-n x)
+    (write (x-n-vector-n x) :stream stream :base 10 :radix nil))
   (let* ((c (x-n-vector-contents x))
          (u (if (quasiquote-form-p c)
                 (quasiquote-unexpand c)
@@ -39,9 +40,12 @@
   (quasiquote-unexpand-0 (car x) (cdr x)))
 
 (defun quasiquote-unexpand-last (x)
-  (quasiquote-unexpand-1
-   #-quasiquote-strict-append 'unquote-splicing #+quasiquote-strict-append 'x-unquote
-   (car (last x))))
+  (let ((tail (car (last x))))
+    (if (literalp tail)
+        tail
+        (quasiquote-unexpand-1
+         #-quasiquote-strict-append 'unquote-splicing #+quasiquote-strict-append 'x-unquote
+         tail))))
 
 (defun quasiquote-unexpand-0 (top x)
   (ecase top
@@ -84,7 +88,8 @@
      (ecase top
        ((nil) (kwote x))
        ((unquote x-unquote) x)
-       ((unquote-splicing unquote-nsplicing) (list x))))
+       ((unquote-splicing unquote-nsplicing)
+        (when x (quasiquote-unexpand-2 top x)))))
     ((atom x)
      (quasiquote-unexpand-2 top x))
     ((not (null (cdr (last x))))
@@ -119,7 +124,10 @@
          (return))
         ((unquotep form)
          (let ((x (second form)))
-           (when (or (quasiquote-form-p x) (literalp x))
+           (when (literalp x)
+             (write x :stream stream)
+             (return))
+           (when (quasiquote-form-p x)
              (write (quasiquote-unexpand x) :stream stream)
              (return)))
          (write-char #\, stream)
